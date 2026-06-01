@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Yadon — Panel Admin</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800;900&family=Open+Sans:wght@400;600&display=swap');
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Open Sans',sans-serif;background:#d6d4d4;min-height:100vh;}
+
+/* ── LOGIN ── */
+#login-screen{
+  min-height:100vh;display:flex;align-items:center;justify-content:center;
+  background:#f0f0f0;
+}
+.login-card{
+  background:#fff;border:1px solid #ddd;border-radius:14px;
+  padding:44px 36px;width:340px;text-align:center;
+  box-shadow:0 4px 24px rgba(0,0,0,0.08);
+}
+.login-logo{height:60px;margin-bottom:6px;object-fit:contain;}
+.login-brand{font-family:'Montserrat',sans-serif;font-size:10px;font-weight:700;
+  color:#c00;letter-spacing:3px;text-transform:uppercase;margin-bottom:28px;}
+.login-card input[type=password]{
+  width:100%;padding:12px 14px;background:#f8f8f8;border:1.5px solid #ddd;
+  border-radius:8px;font-size:14px;color:#222;font-family:'Open Sans',sans-serif;
+  outline:none;transition:border-color .2s;margin-bottom:12px;
+}
+.login-card input[type=password]:focus{border-color:#c00;background:#fff;}
+.login-btn-main{
+  width:100%;padding:12px;background:#c00;color:#fff;border:none;
+  border-radius:8px;font-size:14px;font-weight:800;cursor:pointer;
+  font-family:'Montserrat',sans-serif;letter-spacing:0.5px;transition:background .2s;
+}
+.login-btn-main:hover{background:#a00;}
+.login-err{color:#c00;font-size:12px;margin-top:10px;min-height:18px;}
+
+/* ── PANEL ── */
+#panel-screen{display:none;}
+
+/* HEADER */
+.ph{
+  background:#fff;padding:12px 28px;
+  display:flex;align-items:center;justify-content:space-between;
+  border-bottom:3px solid #c00;
+  box-shadow:0 2px 8px rgba(0,0,0,0.06);
+}
+.ph-logo{height:42px;object-fit:contain;}
+.ph-logo-text{font-family:'Montserrat',sans-serif;font-size:22px;font-weight:900;color:#222;}
+.ph-right{display:flex;align-items:center;gap:12px;}
+.ph-badge{background:#c00;color:#fff;font-family:'Montserrat',sans-serif;
+  font-size:10px;font-weight:800;padding:4px 12px;border-radius:20px;letter-spacing:1px;}
+.btn-logout-h{
+  background:#fff;color:#999;border:1.5px solid #ddd;padding:6px 14px;
+  border-radius:7px;font-size:11px;font-weight:700;cursor:pointer;
+  font-family:'Montserrat',sans-serif;transition:all .18s;
+}
+.btn-logout-h:hover{border-color:#c00;color:#c00;}
+
+/* TOOLBAR */
+.toolbar{
+  background:#f0f0f0;padding:10px 28px;
+  display:flex;gap:8px;flex-wrap:wrap;align-items:center;
+  border-bottom:1px solid #ddd;
+}
+.btn{
+  padding:8px 16px;border-radius:7px;font-size:12px;font-weight:800;
+  cursor:pointer;border:none;font-family:'Montserrat',sans-serif;
+  letter-spacing:0.3px;transition:all .18s;display:flex;align-items:center;gap:6px;
+}
+.btn-add{background:#c00;color:#fff;}
+.btn-add:hover{background:#a00;}
+.btn-restore{background:#fff;color:#888;border:1.5px solid #ddd;}
+.btn-restore:hover{background:#f5f5f5;}
+
+/* MAIN */
+main{padding:24px 28px 60px;max-width:960px;margin:0 auto;}
+
+/* FORM AGREGAR */
+.add-form{
+  background:#fff;border:1.5px solid #c00;border-radius:10px;
+  padding:22px 24px;margin-bottom:22px;
+  box-shadow:0 2px 12px rgba(200,0,0,0.06);
+}
+.form-title{
+  font-family:'Montserrat',sans-serif;font-size:13px;font-weight:800;
+  color:#222;margin-bottom:16px;
+}
+.form-grid{display:grid;grid-template-columns:3fr 1fr 1.5fr 2fr;gap:10px;align-items:end;}
+.form-field label{
+  display:block;font-size:9px;font-weight:700;color:#999;
+  letter-spacing:2px;text-transform:uppercase;margin-bottom:5px;
+}
+.form-field input{
+  width:100%;padding:9px 12px;border:1.5px solid #ddd;border-radius:7px;
+  font-size:13px;font-family:'Open Sans',sans-serif;outline:none;color:#222;
+  background:#f8f8f8;transition:border-color .2s;
+}
+.form-field input:focus{border-color:#c00;background:#fff;}
+.btn-confirm{background:#c00;color:#fff;width:100%;justify-content:center;padding:10px 0;border-radius:7px;}
+.btn-confirm:hover{background:#a00;}
+.form-actions{display:flex;gap:8px;margin-top:14px;}
+.btn-cancel2{background:#f0f0f0;color:#888;border:none;padding:9px 16px;border-radius:7px;
+  font-size:12px;font-weight:700;cursor:pointer;font-family:'Montserrat',sans-serif;}
+.btn-cancel2:hover{background:#e0e0e0;}
+
+/* SECCIÓN */
+.section-head{
+  display:flex;align-items:center;gap:10px;margin-bottom:12px;
+  font-family:'Montserrat',sans-serif;font-size:11px;font-weight:700;
+  color:#888;letter-spacing:2px;text-transform:uppercase;
+}
+.count-pill{background:#c00;color:#fff;font-size:10px;font-weight:800;
+  padding:2px 10px;border-radius:12px;letter-spacing:0;}
+
+/* TABLA */
+.table-wrap{
+  background:#fff;border-radius:10px;overflow:hidden;
+  border:1px solid #e0e0e0;
+  box-shadow:0 2px 12px rgba(0,0,0,0.05);
+}
+table{width:100%;border-collapse:collapse;}
+thead tr{background:#222;}
+thead th{
+  padding:11px 16px;font-family:'Montserrat',sans-serif;font-size:10px;
+  font-weight:700;color:#ccc;letter-spacing:2px;text-transform:uppercase;text-align:left;
+}
+tbody tr{border-bottom:1px solid #eee;transition:background .1s;}
+tbody tr:hover{background:#fafafa;}
+tbody tr:last-child{border-bottom:none;}
+tbody tr:nth-child(even){background:#f7f7f7;}
+tbody tr:nth-child(even):hover{background:#f0f4ff;}
+tbody td{padding:11px 16px;font-size:13px;color:#222;vertical-align:middle;}
+
+.td-num{font-size:10px;font-weight:700;color:#bbb;width:24px;font-family:'Montserrat',sans-serif;}
+.td-auto{font-weight:700;color:#1a1a1a;}
+.td-year-b{
+  display:inline-block;background:#c00;color:#fff;border-radius:4px;
+  padding:2px 8px;font-size:10px;font-weight:800;font-family:'Montserrat',sans-serif;
+}
+.td-km{font-size:12px;color:#888;}
+.td-price{font-family:'Montserrat',sans-serif;font-weight:800;color:#1a1a1a;font-size:14px;}
+
+/* BOTONES FILA */
+.row-btns{display:flex;gap:6px;}
+.btn-edit-r{
+  background:#1a5abf;color:#fff;padding:5px 12px;border-radius:5px;
+  font-size:11px;font-weight:700;border:none;cursor:pointer;
+  font-family:'Montserrat',sans-serif;transition:background .15s;white-space:nowrap;
+}
+.btn-edit-r:hover{background:#1446a0;}
+.btn-del-r{
+  background:#fff;color:#c00;border:1.5px solid #e0b0b0;padding:4px 10px;
+  border-radius:5px;font-size:11px;font-weight:700;cursor:pointer;
+  font-family:'Montserrat',sans-serif;transition:all .15s;white-space:nowrap;
+}
+.btn-del-r:hover{background:#fff0f0;border-color:#c00;}
+
+/* EDICIÓN INLINE */
+.inline-input{
+  border:1.5px solid #c00;border-radius:5px;padding:5px 9px;
+  font-size:12px;font-family:'Open Sans',sans-serif;
+  background:#fff8f8;outline:none;color:#222;width:100%;
+}
+.btn-save-r{
+  background:#0d7a3e;color:#fff;padding:5px 12px;border-radius:5px;
+  font-size:11px;font-weight:700;border:none;cursor:pointer;
+  font-family:'Montserrat',sans-serif;white-space:nowrap;
+}
+.btn-save-r:hover{background:#0a9950;}
+.btn-cancel-r{
+  background:#f0f0f0;color:#888;border:1.5px solid #ddd;padding:4px 10px;
+  border-radius:5px;font-size:11px;font-weight:700;cursor:pointer;
+  font-family:'Montserrat',sans-serif;white-space:nowrap;
+}
+.btn-cancel-r:hover{background:#e5e5e5;}
+
+/* NOTIF */
+#notif{
+  position:fixed;bottom:16px;right:16px;padding:11px 18px;
+  border-radius:8px;font-size:12px;font-weight:700;
+  font-family:'Montserrat',sans-serif;opacity:0;
+  transition:opacity .3s;z-index:999;pointer-events:none;color:#fff;
+}
+#notif.show{opacity:1;}
+
+/* MOBILE */
+@media(max-width:640px){
+  main{padding:16px 12px 60px;}
+  .toolbar{padding:10px 12px;}
+  .ph{padding:10px 14px;}
+  thead th{font-size:9px;padding:9px 10px;}
+  tbody td{padding:9px 10px;font-size:12px;}
+  .td-price{font-size:12px;}
+  .form-grid{grid-template-columns:1fr 1fr;}
+  .form-grid .form-field:first-child{grid-column:1/-1;}
+  .form-grid .form-field:last-child{grid-column:1/-1;}
+}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="login-screen">
+  <div class="login-card">
+    <img class="login-logo"
+      src="https://simulador-yadon.vercel.app/yadon-logo.png"
+      onerror="this.outerHTML='<div style=\'font-family:Montserrat,sans-serif;font-size:26px;font-weight:900;color:#222;margin-bottom:6px\'>YADON <span style=\'color:#c00\'>A.</span></div>'"
+      alt="Yadon">
+    <div class="login-brand">Panel de administración</div>
+    <input type="password" id="pwd" placeholder="Contraseña" onkeydown="if(event.key==='Enter')login()">
+    <button class="login-btn-main" onclick="login()">Ingresar</button>
+    <div class="login-err" id="login-err"></div>
+  </div>
+</div>
+
+<!-- PANEL -->
+<div id="panel-screen">
+
+  <div class="ph">
+    <img class="ph-logo"
+      src="https://simulador-yadon.vercel.app/yadon-logo.png"
+      onerror="this.outerHTML='<span class=\'ph-logo-text\'>YADON <span style=\'color:#c00\'>A.</span></span>'"
+      alt="Yadon">
+    <div class="ph-right">
+      <div class="ph-badge">● ADMIN</div>
+      <button class="btn-logout-h" onclick="logout()">🔒 Salir</button>
+    </div>
+  </div>
+
+  <div class="toolbar">
+    <button class="btn btn-add" onclick="toggleForm()">＋ Agregar vehículo</button>
+    <button class="btn btn-restore" onclick="restoreDefaults()">↺ Restaurar original</button>
+  </div>
+
+  <main>
+
+    <!-- FORM AGREGAR -->
+    <div class="add-form" id="add-form" style="display:none">
+      <div class="form-title">Nuevo vehículo</div>
+      <div class="form-grid">
+        <div class="form-field"><label>Descripción</label>
+          <input type="text" id="f-auto" placeholder="FORD KA FLY 1.0 5P"></div>
+        <div class="form-field"><label>Año</label>
+          <input type="number" id="f-year" placeholder="2019"></div>
+        <div class="form-field"><label>Kilómetros</label>
+          <input type="number" id="f-km" placeholder="85000"></div>
+        <div class="form-field"><label>Precio ($)</label>
+          <input type="number" id="f-price" placeholder="15000000"></div>
+      </div>
+      <div class="form-actions">
+        <button class="btn btn-confirm" onclick="addCar()">Agregar a la lista</button>
+        <button class="btn-cancel2" onclick="toggleForm()">Cancelar</button>
+      </div>
+    </div>
+
+    <!-- TABLA -->
+    <div class="section-head">
+      Vehículos <span class="count-pill" id="count-pill"></span>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th style="width:24px">#</th>
+            <th>Vehículo</th>
+            <th style="width:64px">Año</th>
+            <th style="width:110px">Kilómetros</th>
+            <th style="width:140px">Precio</th>
+            <th style="width:170px">Acciones</th>
+          </tr>
+        </thead>
+        <tbody id="admin-body"></tbody>
+      </table>
+    </div>
+
+  </main>
+</div>
+
+<div id="notif"></div>
+
+<script>
+const PASSWORD='yadon2026';
+const DEFAULT_CARS=[
+  {auto:'FOX 1.6 5P COMFORTLINE PACK',year:2012,km:127000,price:13000000},
+  {auto:'CHEVROLET S10 2.8 TDI DC 4X4 LTZ AT',year:2014,km:210000,price:26500000},
+  {auto:'FIAT PUNTO ATTRACTIVE L/16 1.4 GRIS',year:2015,km:141000,price:14500000},
+  {auto:'ECO SPORT 1.6 SE GNC',year:2014,km:163000,price:15300000},
+  {auto:'FORD KA FLY VIRAL 1.0',year:2011,km:205000,price:8500000},
+  {auto:'PALIO 1.6 5P ESSENCE L/14',year:2014,km:98000,price:14500000},
+  {auto:'CLIO EXPRESSION PACK I 5P',year:2013,km:165000,price:11500000},
+  {auto:'SANDERO II 1.6 16V PRIVILEGE',year:2017,km:99000,price:16000000},
+  {auto:'VOYAGE 1.6 /17 TRENDLINE',year:2018,km:83000,price:16500000},
+  {auto:'HILUX 2.4 L/21 DC 4X2 TDI DX',year:2021,km:110000,price:36000000},
+  {auto:'VENTO 2.0T SI GLI + NAV DSG /17',year:2017,km:124000,price:37000000},
+  {auto:'FIAT PUNTO ATTRACTIVE L/16 1.4 BLAN.',year:2015,km:156000,price:14500000},
+  {auto:'FOX 1.6 3P. CONFORTLINE',year:2013,km:146000,price:12500000},
+  {auto:'TOYOTA CH-R 1.8 HYBRID E-CVT',year:2020,km:128000,price:39000000},
+  {auto:'AGILE 1.4 LT',year:2014,km:107000,price:12800000},
+  {auto:'COROLLA 1.8 XEI L/17 CVT',year:2017,km:83000,price:26000000},
+  {auto:'FIAT MOBI EASY',year:2017,km:63000,price:13800000},
+  {auto:'PRISMA LT 1.4',year:2015,km:220000,price:12500000},
+  {auto:'FORD KA FLY VIRAL 1.0',year:2013,km:187000,price:11000000},
+];
+
+function getCars(){try{return JSON.parse(localStorage.getItem('yadon_cars'))||DEFAULT_CARS;}catch(e){return DEFAULT_CARS;}}
+function saveCars(c){localStorage.setItem('yadon_cars',JSON.stringify(c));}
+function fmt(n){return '$\u00a0'+Number(n).toLocaleString('es-AR');}
+function fmtKm(n){return Number(n).toLocaleString('es-AR')+'\u00a0km';}
+
+function login(){
+  if(document.getElementById('pwd').value===PASSWORD){
+    document.getElementById('login-screen').style.display='none';
+    document.getElementById('panel-screen').style.display='block';
+    renderTable();
+  }else{
+    document.getElementById('login-err').textContent='Contraseña incorrecta.';
+    document.getElementById('pwd').value='';
+    document.getElementById('pwd').focus();
+  }
+}
+function logout(){
+  document.getElementById('panel-screen').style.display='none';
+  document.getElementById('login-screen').style.display='flex';
+  document.getElementById('pwd').value='';
+  document.getElementById('login-err').textContent='';
+}
+
+function renderTable(){
+  const cars=getCars();
+  document.getElementById('count-pill').textContent=cars.length;
+  document.getElementById('admin-body').innerHTML=cars.map((c,i)=>`
+    <tr id="row-${i}">
+      <td class="td-num">${i+1}</td>
+      <td class="td-auto" id="ca-${i}">${c.auto}</td>
+      <td id="cy-${i}"><span class="td-year-b">${c.year}</span></td>
+      <td class="td-km" id="ck-${i}">${fmtKm(c.km)}</td>
+      <td class="td-price" id="cp-${i}">${fmt(c.price)}</td>
+      <td>
+        <div class="row-btns">
+          <button class="btn-edit-r" onclick="startEdit(${i})">✏ Editar</button>
+          <button class="btn-del-r" onclick="deleteRow(${i})">✕ Borrar</button>
+        </div>
+      </td>
+    </tr>`).join('');
+}
+
+function startEdit(i){
+  const cars=getCars(),c=cars[i];
+  document.getElementById('ca-'+i).innerHTML=`<input class="inline-input" id="ei-a-${i}" value="${c.auto}">`;
+  document.getElementById('cy-'+i).innerHTML=`<input class="inline-input" id="ei-y-${i}" type="number" value="${c.year}" style="width:64px">`;
+  document.getElementById('ck-'+i).innerHTML=`<input class="inline-input" id="ei-k-${i}" type="number" value="${c.km}">`;
+  document.getElementById('cp-'+i).innerHTML=`<input class="inline-input" id="ei-p-${i}" type="number" value="${c.price}">`;
+  document.querySelector(`#row-${i} td:last-child`).innerHTML=`
+    <div class="row-btns">
+      <button class="btn-save-r" onclick="saveRow(${i})">💾 Guardar</button>
+      <button class="btn-cancel-r" onclick="renderTable()">Cancelar</button>
+    </div>`;
+  document.getElementById('ei-a-'+i).focus();
+}
+
+function saveRow(i){
+  const auto=document.getElementById('ei-a-'+i).value.trim();
+  const year=parseInt(document.getElementById('ei-y-'+i).value);
+  const km=parseInt(document.getElementById('ei-k-'+i).value);
+  const price=parseInt(document.getElementById('ei-p-'+i).value);
+  if(!auto||!year||isNaN(km)||isNaN(price)){showNotif('Completá todos los campos','#c00');return;}
+  const cars=getCars();cars[i]={auto,year,km,price};
+  saveCars(cars);renderTable();showNotif('✔ Guardado','#0d7a3e');
+}
+
+function deleteRow(i){
+  if(!confirm('¿Eliminás este vehículo de la lista?'))return;
+  const cars=getCars();cars.splice(i,1);
+  saveCars(cars);renderTable();showNotif('Vehículo eliminado','#555');
+}
+
+function toggleForm(){
+  const f=document.getElementById('add-form');
+  f.style.display=f.style.display==='none'?'block':'none';
+  if(f.style.display==='block')document.getElementById('f-auto').focus();
+}
+
+function addCar(){
+  const auto=document.getElementById('f-auto').value.trim().toUpperCase();
+  const year=parseInt(document.getElementById('f-year').value);
+  const km=parseInt(document.getElementById('f-km').value);
+  const price=parseInt(document.getElementById('f-price').value);
+  if(!auto||!year||isNaN(km)||isNaN(price)){showNotif('Completá todos los campos','#c00');return;}
+  const cars=getCars();cars.push({auto,year,km,price});saveCars(cars);
+  ['f-auto','f-year','f-km','f-price'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('add-form').style.display='none';
+  renderTable();showNotif('✔ Vehículo agregado','#0d7a3e');
+}
+
+function restoreDefaults(){
+  if(!confirm('¿Restaurar lista original? Se perderán los cambios.'))return;
+  saveCars(DEFAULT_CARS);renderTable();showNotif('↺ Lista restaurada','#555');
+}
+
+function showNotif(msg,bg){
+  const n=document.getElementById('notif');
+  n.textContent=msg;n.style.background=bg||'#c00';
+  n.classList.add('show');setTimeout(()=>n.classList.remove('show'),2600);
+}
+
+document.getElementById('pwd').focus();
+</script>
+</body>
+</html>

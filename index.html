@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Yadon Automotores — Lista de Precios</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800;900&family=Open+Sans:wght@400;600&display=swap');
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Open Sans',sans-serif;background:#e3e0e0;min-height:100vh;}
+
+/* ── HEADER APP ── */
+.app-header{
+  background:#fff;padding:12px 28px;
+  display:flex;align-items:center;justify-content:space-between;
+  border-bottom:3px solid #c00;
+  box-shadow:0 2px 8px rgba(0,0,0,0.06);
+}
+.app-logo{height:42px;object-fit:contain;}
+.header-right{text-align:right;}
+.header-mes{font-family:'Montserrat',sans-serif;font-size:11px;font-weight:800;
+  color:#c00;letter-spacing:3px;text-transform:uppercase;}
+.header-fecha{font-size:11px;color:#999;margin-top:2px;}
+
+/* ── TOOLBAR ── */
+.toolbar{
+  background:#f0f0f0;padding:10px 28px;
+  display:flex;gap:8px;flex-wrap:wrap;align-items:center;
+  border-bottom:1px solid #ddd;
+}
+.btn{
+  padding:9px 18px;border-radius:7px;font-size:12px;font-weight:800;
+  cursor:pointer;border:none;font-family:'Montserrat',sans-serif;
+  letter-spacing:0.4px;transition:all .18s;display:flex;align-items:center;gap:6px;
+  flex:1;justify-content:center;min-width:130px;max-width:220px;
+}
+.btn-png{background:#c00;color:#fff;}
+.btn-png:hover{background:#a00;}
+.btn-pdf{background:#222;color:#fff;}
+.btn-pdf:hover{background:#444;}
+
+/* ── PÁGINA A4 CENTRADA ── */
+.page-wrap{
+  background:#f0f0f0;
+  padding:28px 16px 48px;
+  display:flex;
+  justify-content:center;
+}
+
+/* A4 = 210mm. A 96dpi ≈ 794px */
+#printable{
+  background:#fff;
+  width:794px;
+  min-width:794px;
+  border-radius:6px;
+  overflow:hidden;
+  border:1px solid #ddd;
+  box-shadow:0 4px 24px rgba(0,0,0,0.10);
+  font-family:'Montserrat',sans-serif;
+}
+
+/* CABECERA DOC */
+.doc-header{
+  background:#fff;padding:22px 28px 18px;
+  display:flex;align-items:center;justify-content:space-between;
+  border-bottom:3px solid #c00;
+}
+.doc-logo{height:54px;object-fit:contain;}
+.doc-header-right{text-align:right;}
+.doc-mes{font-family:'Montserrat',sans-serif;font-size:12px;font-weight:800;
+  color:#c00;letter-spacing:3px;text-transform:uppercase;}
+.doc-subtitulo{font-size:9px;font-weight:700;color:#bbb;
+  letter-spacing:2px;text-transform:uppercase;margin-top:3px;}
+.doc-fecha{font-size:10px;color:#bbb;margin-top:3px;}
+
+/* TABLA */
+table{width:100%;border-collapse:collapse;}
+
+thead tr{background:#222;}
+thead th{
+  padding:10px 16px;
+  font-family:'Montserrat',sans-serif;font-size:9px;
+  font-weight:700;color:#ccc;letter-spacing:2px;
+  text-transform:uppercase;text-align:left;
+  white-space:nowrap;
+}
+
+tbody tr{border-bottom:1px solid #eee;transition:background .1s;}
+tbody tr:nth-child(odd){background:#b7b7b7;}
+tbody tr:nth-child(even){background:#dedada;}
+tbody tr:hover{background:#fff5f5;}
+tbody tr:last-child{border-bottom:none;}
+
+tbody td{
+  padding:10px 16px;vertical-align:middle;
+  white-space:nowrap;
+}
+/* solo la columna de vehículo puede wrappear */
+tbody td.td-auto{white-space:normal;}
+
+.td-num{font-size:10px;font-weight:700;color:#ccc;font-family:'Montserrat',sans-serif;}
+.td-auto{font-size:12px;font-weight:700;color:#1a1a1a;font-family:'Montserrat',sans-serif;}
+.td-year{
+  display:inline-block;background:#c00;color:#fff;border-radius:4px;
+  padding:2px 8px;font-size:10px;font-weight:800;font-family:'Montserrat',sans-serif;
+}
+.td-km{font-size:11px;color:#252525;}
+.td-price{
+  font-family:'Montserrat',sans-serif;font-weight:800;
+  font-size:13px;color:#1a1a1a;
+}
+
+/* PIE DOC */
+.doc-footer{
+  background:#f7f7f7;padding:10px 20px;
+  display:flex;align-items:center;justify-content:space-between;
+  border-top:1px solid #eee;
+}
+.df-left{font-size:9px;color:#bbb;letter-spacing:0.5px;}
+.df-right{font-family:'Montserrat',sans-serif;font-size:9px;font-weight:800;color:#c00;letter-spacing:1px;}
+
+/* NOTIF */
+#notif{
+  position:fixed;bottom:16px;right:16px;
+  padding:11px 18px;border-radius:8px;font-size:12px;font-weight:700;
+  font-family:'Montserrat',sans-serif;opacity:0;
+  transition:opacity .3s;z-index:999;pointer-events:none;color:#fff;
+}
+#notif.show{opacity:1;}
+
+/* MOBILE: scroll horizontal si la pantalla es angosta */
+@media(max-width:860px){
+  .page-wrap{padding:16px 0 40px;overflow-x:auto;}
+  #printable{border-radius:0;border-left:none;border-right:none;}
+  .toolbar{padding:8px 14px;}
+  .app-header{padding:10px 14px;}
+  .btn{max-width:none;}
+}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="app-header">
+  <img class="app-logo"
+    src="https://simulador-yadon.vercel.app/yadon-logo.png"
+    onerror="this.style.display='none';document.getElementById('lt').style.display='block'"
+    alt="Yadon Automotores">
+  <span id="lt" style="display:none;font-family:Montserrat,sans-serif;font-size:20px;font-weight:900;color:#222;">YADON <span style="color:#c00">AUTOMOTORES</span></span>
+  <div class="header-right">
+    <div class="header-mes" id="mes-label"></div>
+    <div class="header-fecha" id="fecha-label"></div>
+  </div>
+</div>
+
+<!-- TOOLBAR -->
+<div class="toolbar">
+  <button class="btn btn-png" id="btn-png" onclick="exportPNG()">📷 Exportar imagen</button>
+  <button class="btn btn-pdf" id="btn-pdf" onclick="exportPDF()">📄 Exportar PDF</button>
+</div>
+
+<!-- PÁGINA A4 -->
+<div class="page-wrap">
+<div id="printable">
+
+  <!-- CABECERA -->
+  <div class="doc-header">
+    <img class="doc-logo"
+      src="https://simulador-yadon.vercel.app/yadon-logo.png"
+      onerror="this.outerHTML='<div style=\'font-family:Montserrat,sans-serif;font-size:24px;font-weight:900;color:#222\'>YADON <span style=\'color:#c00\'>AUTOMOTORES</span></div>'"
+      alt="Yadon Automotores">
+    <div class="doc-header-right">
+      <div class="doc-mes" id="doc-mes"></div>
+      <div class="doc-subtitulo">Lista de precios</div>
+      <div class="doc-fecha" id="doc-fecha"></div>
+    </div>
+  </div>
+
+  <!-- TABLA -->
+  <table>
+    <thead>
+      <tr>
+        <th style="width:28px">#</th>
+        <th>Vehículo</th>
+        <th style="width:68px">Año</th>
+        <th style="width:110px">Kilómetros</th>
+        <th style="width:140px">Precio</th>
+      </tr>
+    </thead>
+    <tbody id="cars-body"></tbody>
+  </table>
+
+  <!-- PIE -->
+  <div class="doc-footer">
+    <div class="df-left">Precios en pesos argentinos · Sujetos a cambios sin previo aviso · Catamarca</div>
+    <div class="df-right">YADON AUTOMOTORES</div>
+  </div>
+
+</div>
+</div>
+
+<div id="notif"></div>
+
+<script>
+const DEFAULT_CARS=[
+  {auto:'FOX 1.6 5P COMFORTLINE PACK',year:2012,km:127000,price:13000000},
+  {auto:'CHEVROLET S10 2.8 TDI DC 4X4 LTZ AT',year:2014,km:210000,price:26500000},
+  {auto:'FIAT PUNTO ATTRACTIVE L/16 1.4 GRIS',year:2015,km:141000,price:14500000},
+  {auto:'ECO SPORT 1.6 SE GNC',year:2014,km:163000,price:15300000},
+  {auto:'FORD KA FLY VIRAL 1.0',year:2011,km:205000,price:8500000},
+  {auto:'PALIO 1.6 5P ESSENCE L/14',year:2014,km:98000,price:14500000},
+  {auto:'CLIO EXPRESSION PACK I 5P',year:2013,km:165000,price:11500000},
+  {auto:'SANDERO II 1.6 16V PRIVILEGE',year:2017,km:99000,price:16000000},
+  {auto:'VOYAGE 1.6 /17 TRENDLINE',year:2018,km:83000,price:16500000},
+  {auto:'HILUX 2.4 L/21 DC 4X2 TDI DX',year:2021,km:110000,price:36000000},
+  {auto:'VENTO 2.0T SI GLI + NAV DSG /17',year:2017,km:124000,price:37000000},
+  {auto:'FIAT PUNTO ATTRACTIVE L/16 1.4 BLAN.',year:2015,km:156000,price:14500000},
+  {auto:'FOX 1.6 3P. CONFORTLINE',year:2013,km:146000,price:12500000},
+  {auto:'TOYOTA CH-R 1.8 HYBRID E-CVT',year:2020,km:128000,price:39000000},
+  {auto:'AGILE 1.4 LT',year:2014,km:107000,price:12800000},
+  {auto:'COROLLA 1.8 XEI L/17 CVT',year:2017,km:83000,price:26000000},
+  {auto:'FIAT MOBI EASY',year:2017,km:63000,price:13800000},
+  {auto:'PRISMA LT 1.4',year:2015,km:220000,price:12500000},
+  {auto:'FORD KA FLY VIRAL 1.0',year:2013,km:187000,price:11000000},
+];
+
+function getCars(){try{return JSON.parse(localStorage.getItem('yadon_cars'))||DEFAULT_CARS;}catch(e){return DEFAULT_CARS;}}
+function fmt(n){return '$\u00a0'+Number(n).toLocaleString('es-AR');}
+function fmtKm(n){return Number(n).toLocaleString('es-AR')+'\u00a0km';}
+
+function renderTable(){
+  const cars=getCars();
+  document.getElementById('cars-body').innerHTML=cars.map((c,i)=>`
+    <tr>
+      <td class="td-num">${i+1}</td>
+      <td class="td-auto">${c.auto}</td>
+      <td><span class="td-year">${c.year}</span></td>
+      <td class="td-km">${fmtKm(c.km)}</td>
+      <td class="td-price">${fmt(c.price)}</td>
+    </tr>`).join('');
+}
+
+function updateFecha(){
+  const d=new Date();
+  const M=['ENERO','FEBRERO','MARZO','ABRIL','MAYO','JUNIO','JULIO','AGOSTO','SEPTIEMBRE','OCTUBRE','NOVIEMBRE','DICIEMBRE'];
+  const m=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+  document.getElementById('mes-label').textContent=M[d.getMonth()]+' '+d.getFullYear();
+  document.getElementById('fecha-label').textContent=d.getDate()+' de '+m[d.getMonth()]+' '+d.getFullYear();
+  document.getElementById('doc-mes').textContent=M[d.getMonth()]+' '+d.getFullYear();
+  document.getElementById('doc-fecha').textContent=d.getDate()+' de '+m[d.getMonth()]+' '+d.getFullYear();
+}
+
+function showNotif(msg,bg){
+  const n=document.getElementById('notif');
+  n.textContent=msg;n.style.background=bg||'#c00';
+  n.classList.add('show');setTimeout(()=>n.classList.remove('show'),2600);
+}
+
+async function exportPNG(){
+  const btn=document.getElementById('btn-png');
+  btn.textContent='⏳ Generando...';btn.style.opacity='.7';btn.disabled=true;
+  try{
+    const el=document.getElementById('printable');
+    const canvas=await html2canvas(el,{
+      scale:3,backgroundColor:'#ffffff',useCORS:true,
+      width:794,windowWidth:794
+    });
+    const link=document.createElement('a');
+    link.download='yadon-precios.png';
+    link.href=canvas.toDataURL('image/png');link.click();
+    showNotif('📷 Imagen descargada');
+  }catch(e){showNotif('Error al exportar','#555');}
+  btn.innerHTML='📷 Exportar imagen';btn.style.opacity='1';btn.disabled=false;
+}
+
+async function exportPDF(){
+  const btn=document.getElementById('btn-pdf');
+  btn.textContent='⏳ Generando...';btn.style.opacity='.7';btn.disabled=true;
+  try{
+    const el=document.getElementById('printable');
+    const canvas=await html2canvas(el,{
+      scale:3,backgroundColor:'#ffffff',useCORS:true,
+      width:794,windowWidth:794
+    });
+    const {jsPDF}=window.jspdf;
+    const pdf=new jsPDF({orientation:'portrait',unit:'mm',format:'a4'});
+    const margin=10,pW=210-margin*2,pH=297-margin*2;
+    const ratio=canvas.width/canvas.height;
+    let w=pW,h=w/ratio;
+    if(h>pH){h=pH;w=h*ratio;}
+    pdf.addImage(canvas.toDataURL('image/png'),'PNG',(210-w)/2,margin,w,h);
+    pdf.save('yadon-precios.pdf');
+    showNotif('📄 PDF descargado','#222');
+  }catch(e){showNotif('Error al exportar','#555');}
+  btn.innerHTML='📄 Exportar PDF';btn.style.opacity='1';btn.disabled=false;
+}
+
+window.addEventListener('storage',e=>{if(e.key==='yadon_cars')renderTable();});
+renderTable();
+updateFecha();
+</script>
+</body>
+</html>
